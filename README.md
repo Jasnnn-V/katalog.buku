@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Katalog Buku
 
-## Getting Started
+Aplikasi web CRUD **Katalog Buku** menggunakan **Next.js (App Router)**, **React**, dan **MySQL (`mysql2`)**. Aplikasi ini mengelola data **Kategori** dan **Buku** dengan relasi foreign key.
 
-First, run the development server:
+## Fitur Utama
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Beranda (`/`)**: Halaman sambutan dan kartu navigasi cepat ke menu Buku dan Kategori.
+- **CRUD Kategori (`/kategori`, `/kategori/tambah`, `/kategori/[id]/ubah`)**:
+  - Menampilkan daftar kategori beserta jumlah buku di tiap kategori (`LEFT JOIN` + `COUNT`).
+  - Tambah dan ubah kategori dengan validasi server (wajib diisi, maksimal 50 karakter, tolak nama ganda `ER_DUP_ENTRY`).
+  - Hapus kategori dengan konfirmasi (`confirm()`) serta perlindungan foreign key (`ER_ROW_IS_REFERENCED_2`) jika kategori masih dipakai buku.
+- **CRUD Buku (`/buku`, `/buku/tambah`, `/buku/[id]`, `/buku/[id]/ubah`)**:
+  - Menampilkan daftar buku dengan nama kategori (`JOIN`), format harga Rupiah (`Rp98.500,75`), dan jumlah **Stok**.
+  - Kotak pencarian langsung di browser tanpa reload (`useState`).
+  - Tambah dan ubah buku dengan combobox kategori dinamis dari MySQL, validasi multi-kolom di server (judul, penulis, tahun, harga, stok, kategori), serta mempertahankan isian & pilihan combobox saat terjadi galat.
+  - Halaman detail buku (`/buku/[id]`) dan halaman `Data tidak ditemukan` (`/not-found.js`) untuk ID yang tidak tersedia.
+  - Hapus buku dengan konfirmasi dan pembaruan otomatis jumlah buku di halaman kategori (`revalidatePath`).
+
+## Teknologi
+
+- **Next.js 16** (App Router, Server Components, Server Actions)
+- **React 19** (`useState`, `useActionState`)
+- **MySQL / MariaDB** (XAMPP & phpMyAdmin)
+- **mysql2** (`mysql2/promise` connection pool)
+
+## Struktur Folder
+
+```text
+katalog.buku/
+├── app/
+│   ├── layout.js                # Kerangka global & navbar (force-dynamic)
+│   ├── page.js                  # Beranda (/)
+│   ├── globals.css              # Gaya CSS global
+│   ├── not-found.js             # Halaman 404 (Data tidak ditemukan)
+│   ├── kategori/
+│   │   ├── page.js              # Daftar kategori (/kategori)
+│   │   ├── actions.js           # Server Actions kategori
+│   │   ├── tambah/page.js       # Form tambah kategori
+│   │   └── [id]/ubah/page.js    # Form ubah kategori
+│   └── buku/
+│       ├── page.js              # Daftar buku (/buku)
+│       ├── actions.js           # Server Actions buku
+│       ├── tambah/page.js       # Form tambah buku
+│       └── [id]/
+│           ├── page.js          # Detail buku (/buku/[id])
+│           └── ubah/page.js     # Form ubah buku (/buku/[id]/ubah)
+├── components/
+│   ├── KartuMenu.js             # Kartu navigasi beranda
+│   ├── TabelBuku.js             # Tabel buku + kotak pencarian client-side
+│   ├── FormKategori.js          # Form tambah/ubah kategori
+│   ├── FormBuku.js              # Form tambah/ubah buku + combobox kategori
+│   └── TombolHapus.js           # Tombol hapus reusable dengan konfirmasi
+├── lib/
+│   ├── db.js                    # Pool koneksi MySQL
+│   └── format.js                # Fungsi formatRupiah()
+├── database.sql                 # Struktur tabel, relasi foreign key, dan data awal
+├── .env.example                 # Contoh konfigurasi environment database
+└── package.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cara Menjalankan Proyek
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### 1. Persiapan Database MySQL
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Nyalakan **Apache** dan **MySQL** di XAMPP Control Panel.
+2. Buka phpMyAdmin (`http://localhost/phpmyadmin`), masuk ke tab **SQL**, lalu jalankan isi berkas [`database.sql`](./database.sql) untuk membuat database `katalog_buku`, tabel `kategori`, tabel `buku` (termasuk kolom `stok` dan foreign key `fk_buku_kategori`), serta data awal.
 
-## Learn More
+### 2. Konfigurasi Environment
 
-To learn more about Next.js, take a look at the following resources:
+Salin `.env.example` menjadi `.env.local` lalu sesuaikan kredensial MySQL lokal:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=katalog_buku
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Instalasi & Menjalankan Aplikasi
 
-## Deploy on Vercel
+```bash
+npm install
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Mode pengembangan
+npm run dev
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Atau mode produksi
+npm run build
+npm start
+```
+
+Buka `http://localhost:3000` di browser.
