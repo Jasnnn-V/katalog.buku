@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ditambahkan: bukan rahasia, boleh di-commit
+!.env.example
