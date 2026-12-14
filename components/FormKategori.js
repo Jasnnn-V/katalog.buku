@@ -11,8 +11,17 @@ export default function FormKategori({ kategori }) {
     // sedangProses = true selama data dikirim ke server
     const [state, formAction, sedangProses] = useActionState(simpanKategori, {});
 
+    function konfirmasi(event) {
+        const pesan = kategori
+            ? "Yakin ingin menyimpan perubahan kategori ini?"
+            : "Yakin ingin menyimpan kategori baru ini?";
+        if (!confirm(pesan)) {
+            event.preventDefault();
+        }
+    }
+
     return (
-        <form action={formAction} className="form" noValidate>
+        <form action={formAction} onSubmit={konfirmasi} className="form" noValidate>
             {/* id disembunyikan; hanya terisi saat ubah */}
             <input type="hidden" name="id" defaultValue={kategori?.id ?? ""} />
 

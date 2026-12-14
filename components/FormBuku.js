@@ -13,8 +13,17 @@ export default function FormBuku({ daftarKategori, buku }) {
     const awal = state.nilai ?? buku ?? {};
     const galat = state.galat ?? {};
 
+    function konfirmasi(event) {
+        const pesan = buku
+            ? "Yakin ingin menyimpan perubahan data buku ini?"
+            : "Yakin ingin menyimpan data buku baru ini?";
+        if (!confirm(pesan)) {
+            event.preventDefault();
+        }
+    }
+
     return (
-        <form action={formAction} className="form" noValidate>
+        <form action={formAction} onSubmit={konfirmasi} className="form" noValidate>
             <input type="hidden" name="id" defaultValue={buku?.id ?? ""} />
 
             <label htmlFor="judul">Judul</label>
